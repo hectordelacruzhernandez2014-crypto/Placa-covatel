@@ -1,0 +1,159 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diseñador de placas de videoportero</title>
+<meta name="claude:search" content="Diseñador de placas metálicas para videoporteros. Se introducen medidas, dirección, foto del equipo, agujeros y logos, y genera un PDF acotado y a tamaño real para el taller de serigrafía.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dfe5e9;--card:#fff;--ink:#0f2030;--mut:#52667a;--line:#c3ced8;--ac:#0a66c2;--on:#fff;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d141b;--card:#17222d;--ink:#eef4f8;--mut:#9fb2c3;--line:#33475a;--ac:#58b4ff;--on:#06131f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d141b;--card:#17222d;--ink:#eef4f8;--mut:#9fb2c3;--line:#33475a;--ac:#58b4ff;--on:#06131f;color-scheme:dark}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,Arial,sans-serif}
+header{padding:22px 18px;color:#14222e;background:linear-gradient(105deg,#8e989f,#eef1f3 30%,#aab3b9 55%,#f5f7f8 75%,#98a2a9);border-bottom:4px solid #0a66c2}
+h1{margin:0;font:700 clamp(28px,6vw,44px)/1 'Barlow Condensed',Barlow,Arial}header p{margin:6px 0 0;font-weight:600}
+main{max-width:1040px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:760px){main{grid-template-columns:1.1fr 1fr;align-items:start}#vista{position:sticky;top:14px}}
+section{background:var(--card);padding:16px;border-radius:14px}#vista{background:radial-gradient(circle at 50% 30%,#2b4358,#0e1a25);color:#fff}
+h2{font:700 25px 'Barlow Condensed',Barlow,Arial;margin:14px 0 10px}
+canvas{display:block;width:100%;max-height:68vh;object-fit:contain;filter:drop-shadow(0 12px 14px #0009)}
+label{display:block;margin:10px 0;color:var(--mut);font-weight:600}
+input,select{width:100%;font:inherit;padding:12px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:600 16px Barlow,Arial;padding:12px 16px;border:1px solid var(--ac);border-radius:8px;background:transparent;color:var(--ac);cursor:pointer}
+button.p{background:var(--ac);color:var(--on)}.nav{display:flex;justify-content:space-between;margin-top:16px;gap:8px}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#tabs button{padding:8px 0;font-size:13px;border:0;border-bottom:4px solid var(--line);border-radius:0;color:var(--mut)}
+#tabs button[aria-current=step]{border-color:var(--ac);color:var(--ink)}
+.it{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px;margin:6px 0}
+.it b{touch-action:none;cursor:grab;padding:6px 10px}.it span{flex:1;overflow:hidden}.it img{height:28px;max-width:120px;background:#fff}
+.it button{padding:4px 10px}.off{opacity:.5}#msg{color:#ffc27a;font-weight:600;margin:8px 0 0}
+</style></head><body><header><h1>Diseñador de placas</h1><p>Placas de acero inoxidable para videoporteros, listas para el taller</p></header><main>
+<section id="vista"><canvas id="cv" aria-label="Vista previa de la placa"></canvas><p id="msg" role="status"></p></section>
+<section>
+<div id="tabs"></div>
+<div class="st"><h2>1 de 5. ¿Qué mide la placa exterior?</h2><div class="two">
+<label>Ancho (cm)<input id="W" inputmode="decimal" value="38"></label><label>Alto (cm)<input id="H" inputmode="decimal" value="48"></label></div></div>
+<div class="st"><h2>2 de 5. ¿Qué dirección lleva?</h2><label>Texto de arriba<input id="dir" value="CORTS VALENCIANES 6"></label>
+<label><input id="lin" type="checkbox" checked style="width:auto;margin-right:8px">Bajar de línea si el título es largo</label></div>
+<div class="st"><h2>3 de 5. ¿Qué equipo va dentro?</h2><p><a href="https://skyliner.fermax.com" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;border-radius:8px;background:var(--ac);color:var(--on);font-weight:700;text-decoration:none">1. Diseñar mi videoportero en Fermax Skyliner</a></p>
+<p>Guárdalo como imagen (o haz una captura y recórtala) y vuelve aquí. En el ordenador también puedes pegarla con Ctrl+V.</p>
+<label>2. Poner la imagen del videoportero<input id="foto" type="file" accept="image/*"></label><div class="two">
+<label>Ancho del equipo (cm)<input id="ew" inputmode="decimal" value="26"></label><label>Alto del equipo (cm)<input id="eh" inputmode="decimal" value="29.4"></label></div>
+<button id="fit">Calcular el alto según la imagen</button>
+<label>Distancia desde arriba hasta el equipo (cm)<input id="top" inputmode="decimal" value="10" placeholder="vacío = automático"></label></div>
+<div class="st"><h2>4 de 5. ¿Lleva agujeros para tacos?</h2><label>Agujeros<select id="n"><option value="0">No lleva</option><option value="4">4 agujeros</option><option value="6" selected>6 agujeros</option></select></label><div class="two">
+<label>Del borde al centro (cm)<input id="edge" inputmode="decimal" value="1.5"></label><label>Diámetro (cm)<input id="d" inputmode="decimal" value="0.8"></label></div></div>
+<div class="st"><h2>5 de 5. Tu marca y tus logos</h2>
+<label>Nombre de tu marca (siempre sale abajo)<input id="marca" value="COVATEL"></label>
+<label>Logo de tu marca (sustituye al nombre)<input id="ml" type="file" accept="image/*"></label>
+<p>Arrastra ☰ para ordenar. El primero es el más importante; si no caben todos, se quedan fuera los últimos.</p><div id="list"></div>
+<label>Añadir logos<input id="logos" type="file" accept="image/*" multiple></label>
+<div class="two"><input id="nt" aria-label="Nuevo texto" placeholder="Texto, ej. Porteros"><button id="add">Añadir texto</button></div>
+<button class="p" id="pdf" style="width:100%;margin-top:14px">Descargar PDF para el taller</button></div>
+<div class="nav"><button id="prev">Atrás</button><button class="p" id="next">Siguiente</button></div>
+</section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),num=id=>parseFloat($(id).value.replace(',','.'));
+let items=['Videoporteros','Antenas TV','Electricidad','Tel. 96 363 11 11'].map(t=>({t})),mlogo=null,foto=null,step=0,out=[],error='';
+try{const s=JSON.parse(localStorage.getItem('placas'));if(s){items=s.items;mlogo=s.mlogo;$('marca').value=s.marca}}catch(e){}
+const save=()=>{try{localStorage.setItem('placas',JSON.stringify({items,mlogo,marca:$('marca').value}))}catch(e){}};
+const mc=document.createElement('canvas').getContext('2d');
+const tw=(s,z)=>(mc.font=`bold ${z*10}px Arial`,mc.measureText(s).width/10);
+function load(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const src=c.toDataURL('image/png'),el=new Image;el.onload=()=>ok({src,el,r:c.width/c.height});el.src=src;URL.revokeObjectURL(u)};i.onerror=no;i.src=u})}
+const els={};function el(src){if(!els[src]){els[src]=new Image;els[src].onload=()=>draw();els[src].src=src}return els[src]}
+function calc(){const g={W:num('W')*10,H:num('H')*10,ew:num('ew')*10,eh:num('eh')*10,n:+$('n').value,e:num('edge')*10,d:num('d')*10};
+ if(!(g.W>0&&g.H>0&&g.ew>0&&g.eh>0&&g.W<=2000&&g.H<=2000))return error='Revisa las medidas de placa y equipo.',null;
+ g.t=$('top').value.trim()?num('top')*10:(g.H-g.eh)*.54;g.x=(g.W-g.ew)/2;g.b=g.H-g.t-g.eh;
+ if(!Number.isFinite(g.t)||g.x<0||g.t<0||g.b<-.01)return error='El equipo no cabe en la placa con esas medidas.',null;
+ g.holes=[];if(g.n){if(!(g.e>0&&g.d>0&&g.d/2<=g.e))return error='Revisa la distancia al borde y el diámetro de los agujeros.',null;
+  const ys=g.n==6?[g.e,g.H/2,g.H-g.e]:[g.e,g.H-g.e];ys.forEach(y=>g.holes.push([g.e,y],[g.W-g.e,y]))}
+ const hit=g.holes.some(([x,y])=>x+g.d/2>g.x&&x-g.d/2<g.x+g.ew&&y+g.d/2>g.t&&y-g.d/2<g.t+g.eh);
+ error=hit?'Un agujero pisa el equipo. Acércalo al borde o usa 4 agujeros.':'';g.hit=hit;return g}
+/* Zona libre para texto: entre equipo y agujeros, o entre las columnas de agujeros */
+function zone(g,a,b,top){const r=g.n?g.e+g.d/2+3:0;let y0=a,y1=b,m=8;
+ if(g.n){const h=top?b-Math.max(a,r):Math.min(b,g.H-r)-a;if(h>=18){top?y0=Math.max(a,r):y1=Math.min(b,g.H-r)}else m=r}
+ return{y:y0,h:y1-y0,x:m,w:g.W-2*m}}
+function footer(g,P){const z=zone(g,g.t+g.eh,g.H,false),rows=z.h>=55?2:1,h=Math.min(z.h/rows*.55,18),fs=h*.55,gap=Math.max(5,fs);
+ const width=i=>i.src?h*i.r:tw(i.t,fs);const brand=mlogo?{...mlogo}:{t:$('marca').value};
+ let bh=h,bw=width(brand);if(bw>z.w){bh=h*z.w/bw;bw=z.w}
+ const R=Array.from({length:rows},()=>({l:[],w:0}));R[rows-1].w=bw;out=[];
+ let full=false;items.forEach(i=>{const w=width(i);const r=!full&&h>=5&&R.find(r=>r.w+(r.w?gap:0)+w<=z.w);if(r){r.w+=(r.w?gap:0)+w;r.l.push(i)}else{full=true;out.push(i)}});
+ R[rows-1].l.push(brand);
+ R.forEach((r,k)=>{if(!r.l.length)return;let x=z.x+(z.w-r.w)/2;const cy=z.y+z.h*(k+.5)/rows;
+  r.l.forEach(i=>{const isB=i===brand,w=isB?bw:width(i),hh=isB?bh:h;i.src?P.img(i.src,x,cy-hh/2,w,hh):P.text(i.t,x,cy,isB?fs*bw/tw(i.t,fs):fs,'left');x+=w+gap})})}
+function plate(g,P,real){P.rect(0,0,g.W,g.H,real?null:'#c4c9cd');
+ const z=zone(g,0,g.t,true),s=$('dir').value.toUpperCase();if(z.h>3&&s){const size=L=>Math.min(z.h*(L.length>1?.9/(L.length*1.15):.5),(z.w-4)/Math.max(...L.map(t=>tw(t,1))),60);let best=[s],fs=size(best);
+  if($('lin').checked){const w=s.split(/\s+/).filter(Boolean),j=(a,b)=>w.slice(a,b).join(' '),op=[];for(let a=1;a<w.length;a++){op.push([j(0,a),j(a)]);for(let b=a+1;b<w.length;b++)op.push([j(0,a),j(a,b),j(b)])}
+   op.forEach(L=>{const f=size(L);if(f>fs*(L.length>best.length?1.15:1)){best=L;fs=f}})}
+  best.forEach((t,i)=>P.text(t,g.W/2,z.y+z.h/2+(i-(best.length-1)/2)*fs*1.15,fs,'center'))}
+ if(foto&&!real){let w=g.ew,h=w/foto.r;if(h>g.eh){h=g.eh;w=h*foto.r}P.img(foto.src,g.x+(g.ew-w)/2,g.t+(g.eh-h)/2,w,h);P.rect(g.x,g.t,g.ew,g.eh,null)}
+ if(!foto||real){P.rect(g.x,g.t,g.ew,g.eh,null);P.text('HUECO EQUIPO',g.W/2,g.t+g.eh/2,Math.min(12,g.ew/12),'center')}
+ g.holes.forEach(([x,y])=>P.dot(x,y,g.d/2));footer(g,P)}
+function canvasP(c,k){return{rect(x,y,w,h,f){if(f){const G=c.createLinearGradient(0,0,w*k,h*k);['#aab2b8','#e9edef','#b8c0c5','#dde1e4','#a3abb2'].forEach((q,i)=>G.addColorStop(i/4,q));c.fillStyle=G;c.fillRect(x*k,y*k,w*k,h*k)}c.strokeStyle='#333';c.strokeRect(x*k,y*k,w*k,h*k)},
+ dot(x,y,r){c.fillStyle='#000';c.beginPath();c.arc(x*k,y*k,r*k,0,7);c.fill()},
+ text(s,x,y,z,a){c.fillStyle='#000';c.font=`bold ${z*k}px Arial`;c.textAlign=a;c.textBaseline='middle';c.fillText(s,x*k,y*k)},
+ img(src,x,y,w,h){const i=el(src);if(i.complete&&i.width)c.drawImage(i,x*k,y*k,w*k,h*k)}}}
+function pdfP(p,ox,oy,k){const X=x=>ox+x*k,Y=y=>oy+y*k,rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+ return{rect(x,y,w,h,f){p.setDrawColor(0);p.setLineWidth(.2);if(f)p.setFillColor(...rgb(f));p.rect(X(x),Y(y),w*k,h*k,f?'FD':'S')},
+ dot(x,y,r){p.setFillColor(0,0,0);p.circle(X(x),Y(y),r*k,'F')},
+ text(s,x,y,z,a){p.setFont('helvetica','bold');p.setTextColor(0);p.setFontSize(z*k*2.8346);p.text(s,X(x),Y(y),{align:a,baseline:'middle'})},
+ img(src,x,y,w,h){p.addImage(src,'PNG',X(x),Y(y),w*k,h*k)}}}
+function draw(){const g=calc(),c=$('cv');if(g){const k=900/Math.max(g.W,g.H),m=64,w=g.W*k,h=g.H*k;c.width=w+m*2;c.height=h+m*2;const x=c.getContext('2d');x.translate(m,m);plate(g,canvasP(x,k));
+  x.strokeStyle=x.fillStyle='#9fd4ff';x.lineWidth=2;x.font='bold 30px Arial';x.textAlign='center';x.textBaseline='bottom';
+  x.beginPath();[[0,-20,w,-20],[0,-30,0,-10],[w,-30,w,-10],[-20,0,-20,h],[-30,0,-10,0],[-30,h,-10,h]].forEach(([a,b,d,e])=>{x.moveTo(a,b);x.lineTo(d,e)});x.stroke();
+  x.fillText(cm(g.W),w/2,-24);x.translate(-24,h/2);x.rotate(-Math.PI/2);x.fillText(cm(g.H),0,0);}
+ $('msg').textContent=error||((g&&foto&&Math.abs(foto.r*g.eh/g.ew-1)>.05?'La foto no tiene la misma proporción que las medidas del equipo: revisa el ancho y el alto o recorta la foto. ':'')+(out.length?`No caben: ${out.map(i=>i.t||'logo').join(', ')}. Ordena para elegir cuáles salen.`:''));
+ [...$('list').children].forEach((r,i)=>r.classList.toggle('off',out.includes(items[i])))}
+const cm=v=>(Math.round(v*10)/100).toLocaleString('es-ES')+' cm';
+function makePdf(g){const{jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'});
+ const k=Math.min(130/g.W,170/g.H),ox=(210-g.W*k)/2,oy=36,W=g.W*k,H=g.H*k;
+ p.setFont('helvetica','bold');p.setFontSize(15);p.text('Plano de fabricación: '+$('dir').value,14,14,{maxWidth:182});
+ p.setFontSize(9);p.setFont('helvetica','normal');p.text($('marca').value+'  |  '+new Date().toLocaleDateString('es-ES')+'  |  Medidas en cm',14,24);
+ plate(g,pdfP(p,ox,oy,k));
+ const dim=(x1,y1,x2,y2,t)=>{const v=x1==x2;p.setDrawColor(200,0,0);p.setTextColor(200,0,0);p.setLineWidth(.15);p.line(x1,y1,x2,y2);
+  [[x1,y1],[x2,y2]].forEach(([x,y])=>{p.line(x-1,y+1,x+1,y-1);v?p.line(x-2,y,x+2,y):p.line(x,y-2,x,y+2)});
+  p.setFont('helvetica','bold');p.setFontSize(8);v?p.text(t,x1-1.5,(y1+y2)/2+p.getTextWidth(t)/2,{angle:90}):p.text(t,(x1+x2)/2,y1-1.5,{align:'center'})};
+ const L=ox-10,R=ox+W+10,B=oy+H+16,a=oy+g.t*k,b=a+g.eh*k,l=ox+g.x*k,r=l+g.ew*k,my=a+g.eh*k*.78;
+ dim(ox,B,ox+W,B,cm(g.W));dim(L,oy,L,oy+H,cm(g.H));
+ if(g.t)dim(R,oy,R,a,cm(g.t));dim(R,a,R,b,cm(g.eh));if(g.b>.1)dim(R,b,R,oy+H,cm(g.b));
+ if(g.x){dim(ox,my,l,my,cm(g.x));dim(r,my,ox+W,my,cm(g.x))}const ex=g.x*k>=7?r+5:r-3;dim(ex,a,ex,b,'Alto equipo '+cm(g.eh));p.line(r,a,ex,a);p.line(r,b,ex,b);dim(l,B-8,r,B-8,'Equipo '+cm(g.ew));
+ if(g.n){const e=g.e*k;dim(ox,oy-4,ox+e,oy-4,cm(g.e));dim(ox+W+3,oy,ox+W+3,oy+e,cm(g.e))}
+ p.setTextColor(0);p.setFontSize(10);let y=B+14;
+ const line=t=>{p.setFont('helvetica','normal');const q=p.splitTextToSize(t,182);p.text(q,14,y);y+=q.length*4.5+1.5};
+ line(`Placa: ${cm(g.W)} x ${cm(g.H)}. Hueco del equipo: ${cm(g.ew)} x ${cm(g.eh)}, a ${cm(g.x)} de cada lado y ${cm(g.t)} de arriba.`);
+ line(g.n?`Agujeros: ${g.n}, diámetro ${cm(g.d)}. Centros desde la esquina superior izquierda (X ; Y):`:'Sin agujeros.');
+ if(g.n)line(g.holes.map(([x,y])=>`(${cm(x)} ; ${cm(y)})`).join('   '));
+ y+=6;line('La página 2 está a tamaño real: imprimir al 100 %, sin ajustar a la página.');
+ p.addPage([g.W,g.H],g.W>g.H?'l':'p');plate(g,pdfP(p,0,0,1),true);return p.output('blob')}
+$('pdf').onclick=async()=>{const g=calc(),m=$('msg');if(!g||g.hit){m.textContent=error;return}
+ try{const data=makePdf(g),filename='placa-'+($('dir').value.replace(/[^a-z0-9]+/gi,'-')||'nueva')+'.pdf';
+  const dl=window.claude&&await window.claude.use('downloads');
+  if(dl)await dl.save({filename,data});else if(window.claude)m.textContent='Este enlace no permite descargar el PDF. Usa el archivo de la app o tu propia web.';else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}
+ catch(e){m.textContent='No se ha guardado el PDF. Vuelve a pulsar el botón para intentarlo.'}};
+function list(){const L=$('list');L.textContent='';items.forEach((it,i)=>{const r=document.createElement('div');r.className='it';r.dataset.i=i;
+ const h=document.createElement('b');h.textContent='☰ '+(i+1);h.tabIndex=0;const s=document.createElement('span');
+ if(it.src){const im=new Image;im.src=it.src;im.alt='Logo';s.append(im)}else s.textContent=it.t;
+ const x=document.createElement('button');x.textContent='✕';x.ariaLabel='Quitar';x.onclick=()=>{items.splice(i,1);upd()};
+ const move=j=>{if(j<0||j>=items.length||j===i)return;items.splice(j,0,items.splice(i,1)[0]);i=j;upd()};
+ h.onkeydown=e=>{const d={ArrowUp:-1,ArrowDown:1}[e.key];if(d){e.preventDefault();move(i+d);L.children[i]?.firstChild.focus()}};
+ h.onpointerdown=e=>{e.preventDefault();let from=i;const mv=ev=>{const t=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.it');if(t&&+t.dataset.i!==from){const to=+t.dataset.i;items.splice(to,0,items.splice(from,1)[0]);from=to;upd()}};
+  const end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end)};
+ r.append(h,s,x);L.append(r)})}
+function upd(){list();draw();save()}
+function show(){document.querySelectorAll('.st').forEach((s,i)=>s.hidden=i!==step);[...$('tabs').children].forEach((b,i)=>i===step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));$('prev').style.visibility=step?'visible':'hidden';$('next').style.visibility=step<4?'visible':'hidden'}
+$('prev').onclick=()=>{step--;show()};$('next').onclick=()=>{step++;show()};
+['W','H','dir','lin','ew','eh','top','n','edge','d','marca'].forEach(id=>$(id).oninput=()=>{draw();save()});
+const bad=()=>$('msg').textContent='No se pudo leer la imagen. Usa un JPG o PNG.';
+const setFoto=async f=>{try{const o=await load(f),c=document.createElement('canvas'),W=c.width=o.el.width,H=c.height=o.el.height,x=c.getContext('2d');x.drawImage(o.el,0,0);
+ const D=x.getImageData(0,0,W,H).data;let a=W,b=H,r=-1,t=-1;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const p=(j*W+i)*4;if(D[p+3]>20&&(D[3]<20||Math.abs(D[p]-D[0])+Math.abs(D[p+1]-D[1])+Math.abs(D[p+2]-D[2])>30)){a=Math.min(a,i);b=Math.min(b,j);r=Math.max(r,i);t=Math.max(t,j)}}
+ if(r>a&&t>b){const n=document.createElement('canvas');n.width=r-a+1;n.height=t-b+1;n.getContext('2d').drawImage(c,a,b,n.width,n.height,0,0,n.width,n.height);foto=await load(await new Promise(ok=>n.toBlob(ok)))}else foto=o;el(foto.src);draw()}catch(x){bad()}};
+$('foto').onchange=e=>{if(e.target.files[0])setFoto(e.target.files[0])};
+addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();step=2;show();setFoto(f)}});
+$('fit').onclick=()=>{if(!foto){$('msg').textContent='Primero pon la imagen del videoportero.';return}$('eh').value=Math.round(num('ew')/foto.r*10)/10||'';draw()};
+$('ml').onchange=async e=>{try{const{src,r}=await load(e.target.files[0]);mlogo={src,r};upd()}catch(x){bad()}};
+$('logos').onchange=async e=>{try{for(const f of e.target.files){const{src,r}=await load(f);items.push({src,r})}upd()}catch(x){bad()}e.target.value=''};
+$('add').onclick=()=>{const t=$('nt').value.trim();if(t){items.push({t});$('nt').value='';upd()}};
+['Placa','Dirección','Equipo','Agujeros','Logos'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{step=i;show()};$('tabs').append(b)});
+list();show();draw();
+</script></body></html>
