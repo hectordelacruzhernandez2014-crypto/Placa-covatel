@@ -16,7 +16,7 @@ section{background:var(--card);padding:16px;border-radius:14px}#vista{background
 h2{font:700 25px 'Barlow Condensed',Barlow,Arial;margin:14px 0 10px}
 canvas{display:block;width:100%;max-height:68vh;object-fit:contain;filter:drop-shadow(0 12px 14px #0009)}
 label{display:block;margin:10px 0;color:var(--mut);font-weight:600}
-input,select{width:100%;font:inherit;padding:12px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+textarea{resize:vertical}input,select,textarea{width:100%;font:inherit;padding:12px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:600 16px Barlow,Arial;padding:12px 16px;border:1px solid var(--ac);border-radius:8px;background:transparent;color:var(--ac);cursor:pointer}
@@ -37,7 +37,7 @@ button.p{background:var(--ac);color:var(--on)}.nav{display:flex;justify-content:
 <label>2. Poner la imagen del videoportero<input id="foto" type="file" accept="image/*"></label><div class="two">
 <label>Ancho del equipo (mm)<input id="ew" inputmode="decimal" value=""></label><label>Alto del equipo (mm)<input id="eh" inputmode="decimal" value=""></label></div>
 <label>Distancia desde arriba hasta el equipo (mm)<input id="top" inputmode="decimal" value="" placeholder="vacío = automático"></label></div>
-<div class="st"><h2>3 de 5. ¿Qué dirección lleva?</h2><label>Texto de arriba<input id="dir" value="" placeholder="Ej. CALLE MAYOR 6"></label>
+<div class="st"><h2>3 de 5. ¿Qué dirección lleva?</h2><label>Texto de arriba<textarea id="dir" rows="3" placeholder="Ej. CALLE MAYOR 6 (pulsa Enter para bajar de línea)"></textarea></label>
 <label><input id="lin" type="checkbox" checked style="width:auto;margin-right:8px">Bajar de línea si el título es largo</label></div>
 <div class="st"><h2>4 de 5. ¿Lleva agujeros para tacos?</h2><label>Agujeros<select id="n"><option value="0">No lleva</option><option value="4">4 agujeros</option><option value="6" selected>6 agujeros</option></select></label><div class="two">
 <label>Del borde al centro (mm)<input id="edge" inputmode="decimal" value="15"></label><label>Diámetro (mm)<input id="d" inputmode="decimal" value="8"></label></div></div>
@@ -63,7 +63,7 @@ function calc(){const g={W:num('W'),H:num('H'),ew:num('ew'),eh:num('eh'),n:+$('n
  if(vacio('ew')||vacio('eh'))return error='Ahora pon las medidas del equipo (paso 2).',null;
  if(!(g.W>0&&g.H>0&&g.ew>0&&g.eh>0&&g.W<=2000&&g.H<=2000))return error='Revisa las medidas de placa y equipo.',null;
  g.t=$('top').value.trim()?num('top'):(g.H-g.eh)*.54;
- if(!$('top').value.trim()&&g.n){const h=g.e+g.d/2,hueco=h+6+Math.min((g.W-16)/31,12)*4.4;g.t=Math.max(0,Math.min(g.t,Math.max(g.H-g.eh-hueco,h+25)))}g.x=(g.W-g.ew)/2;g.b=g.H-g.t-g.eh;
+ if(!$('top').value.trim()&&g.n){const h=g.e+g.d/2,hueco=h+6+Math.min((g.W-16)/30,12)*2.4;g.t=Math.max(0,Math.min(g.t,Math.max(g.H-g.eh-hueco,h+25)))}g.x=(g.W-g.ew)/2;g.b=g.H-g.t-g.eh;
  if(!Number.isFinite(g.t)||g.x<0||g.t<0||g.b<-.01)return error=g.x<0?`El equipo mide ${g.ew} mm de ancho y la placa solo ${g.W} mm. El equipo manda: cambia la medida de la placa en el paso 1, Placa.`:`No cabe de alto: ${g.t} mm desde arriba + ${g.eh} mm de equipo pasan de los ${g.H} mm de la placa. El equipo manda: cambia la medida de la placa en el paso 1, Placa.`,null;
  g.holes=[];if(g.n){if(!(g.e>0&&g.d>0&&g.d/2<=g.e))return error='Revisa la distancia al borde y el diámetro de los agujeros.',null;
   const ys=g.n==6?[g.e,g.H/2,g.H-g.e]:[g.e,g.H-g.e];ys.forEach(y=>g.holes.push([g.e,y],[g.W-g.e,y]))}
@@ -75,7 +75,7 @@ function zone(g,a,b,top){const r=g.n?g.e+g.d/2+3:0;let y0=a,y1=b,m=8;
  return{y:y0,h:y1-y0,x:m,w:g.W-2*m}}
 function footer(g,P){const t=['Videoporteros'];if(g.W>=250)t.push('Antenas TV');if(g.W>=350)t.push('Electricidad');t.push('Tel. 96 363 11 11');
  const m=g.n?g.e+g.d/2+4:8,w=g.W-2*m,low=g.t+g.eh,cy=g.n?g.H-g.e:low+g.b/2;
- const sum=t.reduce((a,s)=>a+tw(s,1),0),lw=9.6,k=lw/LR,unit=sum+lw+1.8*t.length;
+ const sum=t.reduce((a,s)=>a+tw(s,1),0),k=2.35,lw=k*LR,unit=sum+lw+1.8*t.length;
  const zm=Math.min(w/unit,(cy-low-2)/.57/k,(g.H-cy-2)/.43/k,12);
  const y0=low+3,y1=g.n?g.H-g.e-g.d/2-3:g.H-4,wa=g.W-16,za=Math.min(wa/unit,(y1-y0)/k,12);
  const arriba=za>=3&&za>=zm*.9,z=arriba?za:zm,X=arriba?8:m,A=arriba?wa:w,yy=arriba?(y0+y1)/2+.07*k*z:cy;
@@ -83,8 +83,8 @@ function footer(g,P){const t=['Videoporteros'];if(g.W>=250)t.push('Antenas TV');
  const lh=lw*z/LR,gap=(A-(sum+lw)*z)/t.length,g2=Math.min(gap,3*z);let x=X+(A-(sum+lw)*z-g2*t.length)/2;
  t.forEach(s=>{P.text(s,x,yy,z,'left');x+=tw(s,z)+g2});P.img(LOGO,x,yy-.57*lh,lw*z,lh)}
 function plate(g,P,real){P.rect(0,0,g.W,g.H,real?null:'#c4c9cd');
- const z=zone(g,0,g.t,true),s=$('dir').value.toUpperCase();if(z.h>3&&s){const size=L=>Math.min(z.h*(L.length>1?.9/(L.length*1.15):.5),(z.w-4)/Math.max(...L.map(t=>tw(t,1))),60);let best=[s],fs=size(best);
-  if($('lin').checked){const w=s.split(/\s+/).filter(Boolean),j=(a,b)=>w.slice(a,b).join(' '),op=[];for(let a=1;a<w.length;a++){op.push([j(0,a),j(a)]);for(let b=a+1;b<w.length;b++)op.push([j(0,a),j(a,b),j(b)])}
+ const z=zone(g,0,g.t,true),s=$('dir').value.toUpperCase().trim();if(z.h>3&&s){const size=L=>Math.min(z.h*(L.length>1?.9/(L.length*1.15):.5),(z.w-4)/Math.max(...L.map(t=>tw(t,1))),60);let best=s.split('\n').map(t=>t.trim()).filter(Boolean),fs=size(best);
+  if(best.length<2&&$('lin').checked){const w=s.split(/\s+/).filter(Boolean),j=(a,b)=>w.slice(a,b).join(' '),op=[];for(let a=1;a<w.length;a++){op.push([j(0,a),j(a)]);for(let b=a+1;b<w.length;b++)op.push([j(0,a),j(a,b),j(b)])}
    op.forEach(L=>{const f=size(L);if(f>fs*(L.length>best.length?1.15:1)){best=L;fs=f}})}
   best.forEach((t,i)=>P.text(t,g.W/2,z.y+z.h/2+(i-(best.length-1)/2)*fs*1.15,fs,'center'))}
  if(foto&&!real){let w=g.ew,h=w/foto.r;if(h>g.eh){h=g.eh;w=h*foto.r}P.img(foto.src,g.x+(g.ew-w)/2,g.t+(g.eh-h)/2,w,h);P.rect(g.x,g.t,g.ew,g.eh,null)}
@@ -110,7 +110,7 @@ function draw(){const g=calc(),c=$('cv');const W0=num('W'),H0=num('H'),solo=!g&&
 const cm=v=>(Math.round(v*10)/10).toLocaleString('es-ES')+' mm';
 function makePdf(g){const{jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'});
  const k=Math.min(130/g.W,170/g.H),ox=(210-g.W*k)/2,oy=36,W=g.W*k,H=g.H*k;
- p.setFont('helvetica','bold');p.setFontSize(15);p.text('Plano de fabricación: '+$('dir').value,14,14,{maxWidth:182});
+ p.setFont('helvetica','bold');p.setFontSize(15);p.text('Plano de fabricación: '+$('dir').value.replace(/\s+/g,' '),14,14,{maxWidth:182});
  p.setFontSize(9);p.setFont('helvetica','normal');p.text('COVATEL  |  '+new Date().toLocaleDateString('es-ES')+'  |  Medidas en mm',14,24);
  plate(g,pdfP(p,ox,oy,k));
  const dim=(x1,y1,x2,y2,t)=>{const v=x1==x2;p.setDrawColor(200,0,0);p.setTextColor(200,0,0);p.setLineWidth(.15);p.line(x1,y1,x2,y2);
@@ -131,7 +131,7 @@ function makePdf(g){const{jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'
  y+=6;line('La página 2 está a tamaño real: imprimir al 100 %, sin ajustar a la página.');
  p.addPage([g.W,g.H],g.W>g.H?'l':'p');plate(g,pdfP(p,0,0,1),true);return p.output('blob')}
 $('pdf').onclick=async()=>{const g=calc(),m=$('msg');if(!g||g.hit){m.textContent=error;return}
- try{const data=makePdf(g),filename=['Diseño placa',$('dir').value.replace(/[\\/:*?"<>|]+/g,'-').trim(),new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-')].filter(Boolean).join(' ')+'.pdf';
+ try{const data=makePdf(g),filename=['Diseño placa',$('dir').value.replace(/\s+/g,' ').replace(/[\\/:*?"<>|]+/g,'-').trim(),new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-')].filter(Boolean).join(' ')+'.pdf';
   const dl=window.claude&&await window.claude.use('downloads');
   if(dl)await dl.save({filename,data});else if(window.claude)m.textContent='Este enlace no permite descargar el PDF. Usa el archivo de la app o tu propia web.';else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}
  catch(e){m.textContent='No se ha guardado el PDF. Vuelve a pulsar el botón para intentarlo.'}};
