@@ -26,24 +26,26 @@ button.p{background:var(--ac);color:var(--on)}.nav{display:flex;justify-content:
 .it{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px;margin:6px 0}
 .it b{touch-action:none;cursor:grab;padding:6px 10px}.it span{flex:1;overflow:hidden}.it img{height:28px;max-width:120px;background:#fff}
 .it button{padding:4px 10px}.off{opacity:.5}#msg{color:#ffc27a;font-weight:600;margin:8px 0 0}
-</style></head><body><header><h1>Diseñador de placas</h1><p>Placas de acero inoxidable para videoporteros, listas para el taller</p></header><main>
+</style></head><body><header><h1>Diseñador de placas</h1><p>Placas para videoporteros</p></header><main>
 <section id="vista"><canvas id="cv" aria-label="Vista previa de la placa"></canvas><p id="msg" role="status"></p></section>
 <section>
 <div id="tabs"></div>
 <div class="st"><h2>1 de 5. ¿Qué mide la placa exterior?</h2><div class="two">
-<label>Ancho (mm)<input id="W" inputmode="decimal" value="380"></label><label>Alto (mm)<input id="H" inputmode="decimal" value="480"></label></div></div>
-<div class="st"><h2>2 de 5. ¿Qué dirección lleva?</h2><label>Texto de arriba<input id="dir" value="CORTS VALENCIANES 6"></label>
-<label><input id="lin" type="checkbox" checked style="width:auto;margin-right:8px">Bajar de línea si el título es largo</label></div>
-<div class="st"><h2>3 de 5. ¿Qué equipo va dentro?</h2><p><a href="https://skyliner.fermax.com/es/crea-tu-skyline" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;border-radius:8px;background:var(--ac);color:var(--on);font-weight:700;text-decoration:none">1. Diseñar mi videoportero en Fermax Skyliner</a></p>
+<label>Ancho (mm)<input id="W" inputmode="decimal" value=""></label><label>Alto (mm)<input id="H" inputmode="decimal" value=""></label></div></div>
+<div class="st"><h2>2 de 5. ¿Qué equipo va dentro?</h2><p><a href="https://skyliner.fermax.com/es/crea-tu-skyline" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;border-radius:8px;background:var(--ac);color:var(--on);font-weight:700;text-decoration:none">1. Diseñar mi videoportero en Fermax Skyliner</a></p>
 <p>Guárdalo como imagen (o haz una captura y recórtala) y vuelve aquí. En el ordenador también puedes pegarla con Ctrl+V.</p>
 <label>2. Poner la imagen del videoportero<input id="foto" type="file" accept="image/*"></label><div class="two">
-<label>Ancho del equipo (mm)<input id="ew" inputmode="decimal" value="260"></label><label>Alto del equipo (mm)<input id="eh" inputmode="decimal" value="294"></label></div>
-<button id="fit">Calcular el alto según la imagen</button>
-<label>Distancia desde arriba hasta el equipo (mm)<input id="top" inputmode="decimal" value="100" placeholder="vacío = automático"></label></div>
+<label>Ancho del equipo (mm)<input id="ew" inputmode="decimal" value=""></label><label>Alto del equipo (mm)<input id="eh" inputmode="decimal" value=""></label></div>
+<label>Distancia desde arriba hasta el equipo (mm)<input id="top" inputmode="decimal" value="" placeholder="vacío = automático"></label></div>
+<div class="st"><h2>3 de 5. ¿Qué dirección lleva?</h2><label>Texto de arriba<input id="dir" value="" placeholder="Ej. CALLE MAYOR 6"></label>
+<label><input id="lin" type="checkbox" checked style="width:auto;margin-right:8px">Bajar de línea si el título es largo</label></div>
 <div class="st"><h2>4 de 5. ¿Lleva agujeros para tacos?</h2><label>Agujeros<select id="n"><option value="0">No lleva</option><option value="4">4 agujeros</option><option value="6" selected>6 agujeros</option></select></label><div class="two">
 <label>Del borde al centro (mm)<input id="edge" inputmode="decimal" value="15"></label><label>Diámetro (mm)<input id="d" inputmode="decimal" value="8"></label></div></div>
 <div class="st"><h2>5 de 5. Logos y PDF</h2>
-<p>El pie de la placa se monta solo según el ancho:</p><p>Menos de 250 mm: Videoporteros, teléfono y COVATEL.<br>De 250 a 349 mm: además, Antenas TV.<br>Desde 350 mm: además, Electricidad.</p>
+<p>Los logos salen solos, en este orden según el ancho de la placa:</p>
+<p><b>Menos de 250 mm</b><br>1. Videoporteros<br>2. Teléfono<br>3. COVATEL</p>
+<p><b>De 250 a 349 mm</b><br>1. Videoporteros<br>2. Antenas TV<br>3. Teléfono<br>4. COVATEL</p>
+<p><b>350 mm o más</b><br>1. Videoporteros<br>2. Antenas TV<br>3. Electricidad<br>4. Teléfono<br>5. COVATEL</p>
 <button class="p" id="pdf" style="width:100%;margin-top:14px">Descargar PDF para el taller</button></div>
 <div class="nav"><button id="prev">Atrás</button><button class="p" id="next">Siguiente</button></div>
 </section></main>
@@ -57,23 +59,29 @@ const tw=(s,z)=>(mc.font=`bold ${z*10}px Arial`,mc.measureText(s).width/10);
 function load(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const src=c.toDataURL('image/png'),el=new Image;el.onload=()=>ok({src,el,r:c.width/c.height});el.src=src;URL.revokeObjectURL(u)};i.onerror=no;i.src=u})}
 const els={};function el(src){if(!els[src]){els[src]=new Image;els[src].onload=()=>draw();els[src].src=src}return els[src]}
 function calc(){const g={W:num('W'),H:num('H'),ew:num('ew'),eh:num('eh'),n:+$('n').value,e:num('edge'),d:num('d')};
+ const vacio=i=>!$(i).value.trim();if(vacio('W')||vacio('H'))return error='Empieza por el ancho y el alto de la placa (paso 1).',null;
+ if(vacio('ew')||vacio('eh'))return error='Ahora pon las medidas del equipo (paso 2).',null;
  if(!(g.W>0&&g.H>0&&g.ew>0&&g.eh>0&&g.W<=2000&&g.H<=2000))return error='Revisa las medidas de placa y equipo.',null;
- g.t=$('top').value.trim()?num('top'):(g.H-g.eh)*.54;g.x=(g.W-g.ew)/2;g.b=g.H-g.t-g.eh;
- if(!Number.isFinite(g.t)||g.x<0||g.t<0||g.b<-.01)return error=g.x<0?`El equipo mide ${g.ew} mm de ancho y la placa solo ${g.W} mm. Cambia el ancho del equipo en el paso 3, Equipo.`:`No cabe de alto: ${g.t} mm desde arriba + ${g.eh} mm de equipo pasan de los ${g.H} mm de la placa. Cámbialo en el paso 3, Equipo.`,null;
+ g.t=$('top').value.trim()?num('top'):(g.H-g.eh)*.54;
+ if(!$('top').value.trim()&&g.n){const h=g.e+g.d/2,hueco=h+6+Math.min((g.W-16)/31,12)*4.4;g.t=Math.max(0,Math.min(g.t,Math.max(g.H-g.eh-hueco,h+25)))}g.x=(g.W-g.ew)/2;g.b=g.H-g.t-g.eh;
+ if(!Number.isFinite(g.t)||g.x<0||g.t<0||g.b<-.01)return error=g.x<0?`El equipo mide ${g.ew} mm de ancho y la placa solo ${g.W} mm. El equipo manda: cambia la medida de la placa en el paso 1, Placa.`:`No cabe de alto: ${g.t} mm desde arriba + ${g.eh} mm de equipo pasan de los ${g.H} mm de la placa. El equipo manda: cambia la medida de la placa en el paso 1, Placa.`,null;
  g.holes=[];if(g.n){if(!(g.e>0&&g.d>0&&g.d/2<=g.e))return error='Revisa la distancia al borde y el diámetro de los agujeros.',null;
   const ys=g.n==6?[g.e,g.H/2,g.H-g.e]:[g.e,g.H-g.e];ys.forEach(y=>g.holes.push([g.e,y],[g.W-g.e,y]))}
  const hit=g.holes.some(([x,y])=>x+g.d/2>g.x&&x-g.d/2<g.x+g.ew&&y+g.d/2>g.t&&y-g.d/2<g.t+g.eh);
- error=hit?'Un agujero pisa el equipo. Acércalo al borde o usa 4 agujeros.':'';g.hit=hit;return g}
+ error=hit?'Un agujero pisa el equipo. El equipo manda: cambia la placa en el paso 1, Placa, o revisa los agujeros.':'';g.hit=hit;return g}
 /* Zona libre para texto: entre equipo y agujeros, o entre las columnas de agujeros */
 function zone(g,a,b,top){const r=g.n?g.e+g.d/2+3:0;let y0=a,y1=b,m=8;
  if(g.n){const h=top?b-Math.max(a,r):Math.min(b,g.H-r)-a;if(h>=18){top?y0=Math.max(a,r):y1=Math.min(b,g.H-r)}else m=r}
  return{y:y0,h:y1-y0,x:m,w:g.W-2*m}}
 function footer(g,P){const t=['Videoporteros'];if(g.W>=250)t.push('Antenas TV');if(g.W>=350)t.push('Electricidad');t.push('Tel. 96 363 11 11');
  const m=g.n?g.e+g.d/2+4:8,w=g.W-2*m,low=g.t+g.eh,cy=g.n?g.H-g.e:low+g.b/2;
- const sum=t.reduce((a,s)=>a+tw(s,1),0),lw=9.6,z=Math.min(w/(sum+lw+1.8*t.length),(cy-low-2)/.57/lw*LR,(g.H-cy-2)/.43/lw*LR,12);
- aviso=z<3?'No hay sitio suficiente abajo para los logos: deja más espacio bajo el equipo o entre los agujeros.':'';if(z<=0)return;
- const lh=lw*z/LR,gap=(w-(sum+lw)*z)/t.length,g2=Math.min(gap,3*z);let x=m+(w-(sum+lw)*z-g2*t.length)/2;
- t.forEach(s=>{P.text(s,x,cy,z,'left');x+=tw(s,z)+g2});P.img(LOGO,x,cy-.57*lh,lw*z,lh)}
+ const sum=t.reduce((a,s)=>a+tw(s,1),0),lw=9.6,k=lw/LR,unit=sum+lw+1.8*t.length;
+ const zm=Math.min(w/unit,(cy-low-2)/.57/k,(g.H-cy-2)/.43/k,12);
+ const y0=low+3,y1=g.n?g.H-g.e-g.d/2-3:g.H-4,wa=g.W-16,za=Math.min(wa/unit,(y1-y0)/k,12);
+ const arriba=za>=3&&za>=zm*.9,z=arriba?za:zm,X=arriba?8:m,A=arriba?wa:w,yy=arriba?(y0+y1)/2+.07*k*z:cy;
+ aviso=z<3?'No hay sitio suficiente abajo para los logos: cambia la medida de la placa en el paso 1, Placa.':'';if(z<=0)return;
+ const lh=lw*z/LR,gap=(A-(sum+lw)*z)/t.length,g2=Math.min(gap,3*z);let x=X+(A-(sum+lw)*z-g2*t.length)/2;
+ t.forEach(s=>{P.text(s,x,yy,z,'left');x+=tw(s,z)+g2});P.img(LOGO,x,yy-.57*lh,lw*z,lh)}
 function plate(g,P,real){P.rect(0,0,g.W,g.H,real?null:'#c4c9cd');
  const z=zone(g,0,g.t,true),s=$('dir').value.toUpperCase();if(z.h>3&&s){const size=L=>Math.min(z.h*(L.length>1?.9/(L.length*1.15):.5),(z.w-4)/Math.max(...L.map(t=>tw(t,1))),60);let best=[s],fs=size(best);
   if($('lin').checked){const w=s.split(/\s+/).filter(Boolean),j=(a,b)=>w.slice(a,b).join(' '),op=[];for(let a=1;a<w.length;a++){op.push([j(0,a),j(a)]);for(let b=a+1;b<w.length;b++)op.push([j(0,a),j(a,b),j(b)])}
@@ -91,7 +99,10 @@ function pdfP(p,ox,oy,k){const X=x=>ox+x*k,Y=y=>oy+y*k,rgb=h=>[1,3,5].map(i=>par
  dot(x,y,r){p.setFillColor(0,0,0);p.circle(X(x),Y(y),r*k,'F')},
  text(s,x,y,z,a){p.setFont('helvetica','bold');p.setTextColor(0);p.setFontSize(z*k*2.8346);p.text(s,X(x),Y(y),{align:a,baseline:'middle'})},
  img(src,x,y,w,h){p.addImage(src,'PNG',X(x),Y(y),w*k,h*k)}}}
-function draw(){const g=calc(),c=$('cv');c.style.opacity=g?1:.25;if(g){const k=900/Math.max(g.W,g.H),m=64,w=g.W*k,h=g.H*k;c.width=w+m*2;c.height=h+m*2;const x=c.getContext('2d');x.translate(m,m);plate(g,canvasP(x,k));
+function draw(){const g=calc(),c=$('cv');const W0=num('W'),H0=num('H'),solo=!g&&W0>0&&H0>0&&W0<=2000&&H0<=2000&&(!$('ew').value.trim()||!$('eh').value.trim());
+ c.style.opacity=g||solo?1:.25;
+ if(solo){const k=900/Math.max(W0,H0);c.width=W0*k;c.height=H0*k;canvasP(c.getContext('2d'),k).rect(0,0,W0,H0,'#c4c9cd')}
+ else if(!g&&!(W0>0&&H0>0)){c.width=900;c.height=500}if(g){const k=900/Math.max(g.W,g.H),m=64,w=g.W*k,h=g.H*k;c.width=w+m*2;c.height=h+m*2;const x=c.getContext('2d');x.translate(m,m);plate(g,canvasP(x,k));
   x.strokeStyle=x.fillStyle='#9fd4ff';x.lineWidth=2;x.font='bold 30px Arial';x.textAlign='center';x.textBaseline='bottom';
   x.beginPath();[[0,-20,w,-20],[0,-30,0,-10],[w,-30,w,-10],[-20,0,-20,h],[-30,0,-10,0],[-30,h,-10,h]].forEach(([a,b,d,e])=>{x.moveTo(a,b);x.lineTo(d,e)});x.stroke();
   x.fillText(cm(g.W),w/2,-24);x.translate(-24,h/2);x.rotate(-Math.PI/2);x.fillText(cm(g.H),0,0);}
@@ -105,11 +116,13 @@ function makePdf(g){const{jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'
  const dim=(x1,y1,x2,y2,t)=>{const v=x1==x2;p.setDrawColor(200,0,0);p.setTextColor(200,0,0);p.setLineWidth(.15);p.line(x1,y1,x2,y2);
   [[x1,y1],[x2,y2]].forEach(([x,y])=>{p.line(x-1,y+1,x+1,y-1);v?p.line(x-2,y,x+2,y):p.line(x,y-2,x,y+2)});
   p.setFont('helvetica','bold');p.setFontSize(8);v?p.text(t,x1-1.5,(y1+y2)/2+p.getTextWidth(t)/2,{angle:90}):p.text(t,(x1+x2)/2,y1-1.5,{align:'center'})};
- const L=ox-10,R=ox+W+13,B=oy+H+16,a=oy+g.t*k,b=a+g.eh*k,l=ox+g.x*k,r=l+g.ew*k,my=a+g.eh*k*.78;
+ const L=ox-23,R=ox+W+23,B=oy+H+16,a=oy+g.t*k,b=a+g.eh*k,l=ox+g.x*k,r=l+g.ew*k,my=a+g.eh*k*.78;
  dim(ox,B,ox+W,B,cm(g.W));dim(L,oy,L,oy+H,cm(g.H));
  if(g.t)dim(R,oy,R,a,cm(g.t));dim(R,a,R,b,cm(g.eh));if(g.b>.1)dim(R,b,R,oy+H,cm(g.b));
  if(g.x){dim(ox,my,l,my,cm(g.x));dim(r,my,ox+W,my,cm(g.x))}const ex=g.x*k>=7?r+5:r-3;dim(ex,a,ex,b,'Alto equipo '+cm(g.eh));p.line(r,a,ex,a);p.line(r,b,ex,b);dim(l,B-8,r,B-8,'Equipo '+cm(g.ew));
- if(g.n){const e=g.e*k;dim(ox,oy-4,ox+e,oy-4,cm(g.e));dim(ox+W+5,oy,ox+W+5,oy+e,cm(g.e))}
+ g.holes.forEach(([x,y])=>{const izq=x<g.W/2,px=izq?ox-2:ox+W+2,py=oy+y*k,o={align:izq?'right':'left'};p.setTextColor(200,0,0);p.setFont('helvetica','bold');p.setFontSize(7);
+  const v=y<g.H/2-1?'arriba '+cm(g.e):y>g.H/2+1?'abajo '+cm(g.e):'arriba '+cm(y);
+  ['Ø '+cm(g.d),'lado '+cm(g.e),v].forEach((t,i)=>p.text(t,px,py+(i-.6)*2.8,o))});
  p.setTextColor(0);p.setFontSize(10);let y=B+14;
  const line=t=>{p.setFont('helvetica','normal');const q=p.splitTextToSize(t,182);p.text(q,14,y);y+=q.length*4.5+1.5};
  line(`Placa: ${cm(g.W)} x ${cm(g.H)}. Hueco del equipo: ${cm(g.ew)} x ${cm(g.eh)}, a ${cm(g.x)} de cada lado y ${cm(g.t)} de arriba.`);
@@ -118,7 +131,7 @@ function makePdf(g){const{jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'
  y+=6;line('La página 2 está a tamaño real: imprimir al 100 %, sin ajustar a la página.');
  p.addPage([g.W,g.H],g.W>g.H?'l':'p');plate(g,pdfP(p,0,0,1),true);return p.output('blob')}
 $('pdf').onclick=async()=>{const g=calc(),m=$('msg');if(!g||g.hit){m.textContent=error;return}
- try{const data=makePdf(g),filename='placa-'+($('dir').value.replace(/[^a-z0-9]+/gi,'-')||'nueva')+'.pdf';
+ try{const data=makePdf(g),filename=['Diseño placa',$('dir').value.replace(/[\\/:*?"<>|]+/g,'-').trim(),new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-')].filter(Boolean).join(' ')+'.pdf';
   const dl=window.claude&&await window.claude.use('downloads');
   if(dl)await dl.save({filename,data});else if(window.claude)m.textContent='Este enlace no permite descargar el PDF. Usa el archivo de la app o tu propia web.';else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}
  catch(e){m.textContent='No se ha guardado el PDF. Vuelve a pulsar el botón para intentarlo.'}};
@@ -130,8 +143,7 @@ const setFoto=async f=>{try{const o=await load(f),c=document.createElement('canv
  const D=x.getImageData(0,0,W,H).data;let a=W,b=H,r=-1,t=-1;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const p=(j*W+i)*4;if(D[p+3]>20&&(D[3]<20||Math.abs(D[p]-D[0])+Math.abs(D[p+1]-D[1])+Math.abs(D[p+2]-D[2])>30)){a=Math.min(a,i);b=Math.min(b,j);r=Math.max(r,i);t=Math.max(t,j)}}
  if(r>a&&t>b){const n=document.createElement('canvas');n.width=r-a+1;n.height=t-b+1;n.getContext('2d').drawImage(c,a,b,n.width,n.height,0,0,n.width,n.height);foto=await load(await new Promise(ok=>n.toBlob(ok)))}else foto=o;el(foto.src);draw()}catch(x){bad()}};
 $('foto').onchange=e=>{if(e.target.files[0])setFoto(e.target.files[0])};
-addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();step=2;show();setFoto(f)}});
-$('fit').onclick=()=>{if(!foto){$('msg').textContent='Primero pon la imagen del videoportero.';return}$('eh').value=Math.round(num('ew')/foto.r*10)/10||'';draw()};
-['Placa','Dirección','Equipo','Agujeros','Logos'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{step=i;show()};$('tabs').append(b)});
+addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();step=1;show();setFoto(f)}});
+['Placa','Equipo','Dirección','Agujeros','Logos'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{step=i;show()};$('tabs').append(b)});
 el(LOGO);show();draw();
 </script></body></html>
